@@ -34,6 +34,12 @@ app.get('/health', (_req, res) => res.json({ ok: true }));
 // generic error handler
 // eslint-disable-next-line no-unused-vars
 app.use((err, _req, res, _next) => {
+  if (err?.code === 'LIMIT_FILE_SIZE') {
+    return res.status(400).json({ error: 'Resume file is too large. Max size is 10MB.' });
+  }
+  if (err?.message === 'Only PDF files are allowed.') {
+    return res.status(400).json({ error: 'Please upload a PDF file only.' });
+  }
   console.error(err);
   res.status(err.status || 500).json({ error: err.message || 'Server error' });
 });

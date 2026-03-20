@@ -18,6 +18,30 @@ npm install
 npm run dev
 ```
 
+Add `frontend/.env`:
+```
+VITE_API_BASE_URL=http://localhost:4000
+```
+
+Run `backend/sql/001_applications.sql` in Supabase SQL editor to create the applications table and RLS policies.
+Run `backend/sql/002_resume_analyses.sql` in Supabase SQL editor to create the resume analysis table and RLS policies.
+Resume uploads accept PDF only, with a max file size of 10MB.
+
+### Use Ollama locally (free)
+1. Install Ollama from https://ollama.com/download
+2. Start Ollama app/service
+3. Pull a model:
+```
+ollama pull llama3.1:8b
+```
+4. In `backend/.env`:
+```
+AI_PROVIDER=ollama
+OLLAMA_BASE_URL=http://127.0.0.1:11434
+OLLAMA_MODEL=llama3.1:8b
+```
+5. Restart backend with `npm run dev`
+
 ## Structure
 - backend/app.js — Express entry, routes mounted under /api.
 - backend/routes/* — route definitions.
