@@ -11,12 +11,17 @@ import Signup from './pages/Signup.jsx';
 import Landing from './pages/Landing.jsx';
 import ForgotPassword from './pages/ForgotPassword.jsx';
 
-const mockAuth = { isAuthed: true, isPro: true }; // TODO: wire to Supabase + Stripe
+function getAuthState() {
+  if (typeof window === 'undefined') return { isAuthed: false, isPro: false };
+  const token = localStorage.getItem('access_token');
+  return { isAuthed: Boolean(token), isPro: true };
+}
 
 function Protected({ children, proOnly = false }) {
   const location = useLocation();
-  if (!mockAuth.isAuthed) return <Navigate to="/login" state={{ from: location }} replace />;
-  if (proOnly && !mockAuth.isPro) return <Navigate to="/settings" replace />;
+  const authState = getAuthState();
+  if (!authState.isAuthed) return <Navigate to="/login" state={{ from: location }} replace />;
+  if (proOnly && !authState.isPro) return <Navigate to="/settings" replace />;
   return children;
 }
 
