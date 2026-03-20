@@ -1,0 +1,71 @@
+import { Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
+import Layout from './components/Layout.jsx';
+import Dashboard from './pages/Dashboard.jsx';
+import Applications from './pages/Applications.jsx';
+import Checklist from './pages/Checklist.jsx';
+import ResumeBot from './pages/ResumeBot.jsx';
+import InterviewBot from './pages/InterviewBot.jsx';
+import Settings from './pages/Settings.jsx';
+import Login from './pages/Login.jsx';
+import Signup from './pages/Signup.jsx';
+
+const mockAuth = { isAuthed: true, isPro: true }; // TODO: wire to Supabase + Stripe
+
+function Protected({ children, proOnly = false }) {
+  const location = useLocation();
+  if (!mockAuth.isAuthed) return <Navigate to="/login" state={{ from: location }} replace />;
+  if (proOnly && !mockAuth.isPro) return <Navigate to="/settings" replace />;
+  return children;
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<Signup />} />
+      <Route
+        element={
+          <Protected>
+            <Layout />
+          </Protected>
+        }
+      >
+        <Route path="/" element={<Dashboard />} />
+        <Route path="/applications" element={<Applications />} />
+        <Route path="/checklist" element={<Checklist />} />
+        <Route
+          path="/bot/resume"
+          element={
+            <Protected proOnly>
+              <ResumeBot />
+            </Protected>
+          }
+        />
+        <Route
+          path="/bot/interview"
+          element={
+            <Protected proOnly>
+              <InterviewBot />
+            </Protected>
+          }
+        />
+        <Route path="/settings" element={<Settings />} />
+      </Route>
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  );
+}
+
+function NotFound() {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-900">
+      <div className="text-center space-y-4">
+        <p className="text-3xl font-bold">404</p>
+        <p>That page drifted into the void.</p>
+        <Link className="text-primary font-semibold" to="/">
+          Return home
+        </Link>
+      </div>
+    </div>
+  );
+}
