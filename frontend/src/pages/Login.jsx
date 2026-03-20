@@ -1,31 +1,47 @@
 import { Link } from 'react-router-dom';
+import AuthShell from '../components/AuthShell.jsx';
 
 export default function Login() {
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center text-slate-900">
-      <div className="glass p-8 rounded-2xl w-full max-w-md space-y-6">
-        <div>
-          <p className="text-2xl font-semibold">Welcome back</p>
-          <p className="text-sm text-slate-600">Log in to your career copilot</p>
-        </div>
-        <form className="space-y-4">
-          <input className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2" placeholder="Email" />
+    <AuthShell
+      ctaLabel="Welcome back"
+      title="Sign in to your workspace"
+      subtitle="Continue your weekly application and interview workflow."
+      footerText="New here?"
+      footerLink="Create account"
+      footerHref="/signup"
+    >
+      <form className="space-y-4">
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-slate-700" htmlFor="email">
+            Email
+          </label>
           <input
-            className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2"
-            placeholder="Password"
+            id="email"
+            className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+            placeholder="you@university.edu"
+          />
+        </div>
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <label className="text-sm font-medium text-slate-700" htmlFor="password">
+              Password
+            </label>
+            <Link to="/forgot" className="text-xs text-primary hover:underline">
+              Forgot password?
+            </Link>
+          </div>
+          <input
+            id="password"
+            className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+            placeholder="Enter password"
             type="password"
           />
-          <button className="w-full py-2 bg-primary text-white rounded-lg shadow-sm shadow-black/10 hover:bg-primary/90">
-            Log in
-          </button>
-        </form>
-        <p className="text-sm text-slate-600">
-          No account?{' '}
-          <Link to="/signup" className="text-primary">
-            Create one
-          </Link>
-        </p>
-      </div>
-    </div>
+        </div>
+        <button className="w-full py-2.5 bg-primary text-white rounded-lg shadow-sm shadow-black/10 hover:bg-primary/90 font-semibold">
+          Sign in
+        </button>
+      </form>
+    </AuthShell>
   );
 }

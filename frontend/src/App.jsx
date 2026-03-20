@@ -9,6 +9,7 @@ import Settings from './pages/Settings.jsx';
 import Login from './pages/Login.jsx';
 import Signup from './pages/Signup.jsx';
 import Landing from './pages/Landing.jsx';
+import ForgotPassword from './pages/ForgotPassword.jsx';
 
 const mockAuth = { isAuthed: true, isPro: true }; // TODO: wire to Supabase + Stripe
 
@@ -25,6 +26,7 @@ export default function App() {
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
+      <Route path="/forgot" element={<ForgotPassword />} />
       <Route
         element={
           <Protected>
