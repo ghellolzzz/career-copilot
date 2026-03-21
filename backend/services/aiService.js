@@ -76,10 +76,20 @@ export async function analyzeResume(filePath) {
   const text = await parsePdf(buffer);
 
   const prompt = [
-    'You are a concise career coach for university job seekers.',
-    'Given resume text, return strict JSON with keys:',
-    'strengths: string[], weaknesses: string[], top_fixes: string[], score: number.',
-    'Return 3 to 5 bullets per array. Keep each bullet under 20 words.',
+    'You are a hiring manager and CEO-level evaluator for top internship and new-grad hiring.',
+    'Assess resume quality for competitive companies (Google, Meta, Stripe, etc.) with practical feedback.',
+    'Return strict JSON with keys:',
+    'overall_readiness: number (0-100),',
+    'hiring_bar: string (Below Bar | Near Bar | Hireable | Strong Hire),',
+    'executive_summary: string (max 40 words),',
+    'strengths: string[] (3-5),',
+    'weaknesses: string[] (3-5),',
+    'top_fixes: string[] (exactly 3, actionable and high impact),',
+    'section_scores: object with numeric keys impact, clarity, ats, structure, skills (0-100),',
+    'ats_keywords_missing: string[] (0-8),',
+    'rewritten_bullets: string[] (0-3 examples of stronger bullets),',
+    'harvard_template_advice: string[] (3-5 formatting rules aligned to Harvard style).',
+    'Each bullet must be short and specific.',
     'Resume:',
     text.slice(0, 12000)
   ].join('\n');
@@ -89,7 +99,16 @@ export async function analyzeResume(filePath) {
     strengths: Array.isArray(parsed.strengths) ? parsed.strengths : [],
     weaknesses: Array.isArray(parsed.weaknesses) ? parsed.weaknesses : [],
     top_fixes: Array.isArray(parsed.top_fixes) ? parsed.top_fixes : [],
-    score: Number.isFinite(parsed.score) ? parsed.score : null
+    score: Number.isFinite(parsed.overall_readiness) ? parsed.overall_readiness : null,
+    details: {
+      overall_readiness: Number.isFinite(parsed.overall_readiness) ? parsed.overall_readiness : null,
+      hiring_bar: parsed.hiring_bar || 'Near Bar',
+      executive_summary: parsed.executive_summary || '',
+      section_scores: parsed.section_scores || {},
+      ats_keywords_missing: Array.isArray(parsed.ats_keywords_missing) ? parsed.ats_keywords_missing : [],
+      rewritten_bullets: Array.isArray(parsed.rewritten_bullets) ? parsed.rewritten_bullets : [],
+      harvard_template_advice: Array.isArray(parsed.harvard_template_advice) ? parsed.harvard_template_advice : []
+    }
   };
 }
 

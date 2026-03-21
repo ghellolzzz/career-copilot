@@ -35,13 +35,17 @@ export async function resumeAnalysis(req, res, next) {
         weaknesses: analysis.weaknesses || [],
         suggestions: analysis.top_fixes || [],
         score: analysis.score || null,
-        model_metadata: { model: 'gpt-4o-mini' }
+        model_metadata: {
+          model: process.env.AI_PROVIDER === 'ollama' ? process.env.OLLAMA_MODEL || 'ollama' : 'gpt-4o-mini',
+          provider: process.env.AI_PROVIDER || 'openai',
+          details: analysis.details || {}
+        }
       })
       .select()
       .single();
     if (error) return handleAiDbError(error, res, 'Unable to save resume analysis.');
 
-    res.json({ analysis: data });
+    res.json({ analysis: data, details: analysis.details || {} });
   } catch (err) {
     next(err);
   } finally {
