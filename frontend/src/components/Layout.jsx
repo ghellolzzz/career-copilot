@@ -2,7 +2,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { LightningBoltIcon } from '../icons/LightningBoltIcon.jsx';
 
 const nav = [
-  { to: '/', label: 'Dashboard' },
+  { to: '/dashboard', label: 'Dashboard' },
   { to: '/applications', label: 'Applications' },
   { to: '/checklist', label: 'Checklist' },
   { to: '/bot/resume', label: 'Resume Bot', pro: true },

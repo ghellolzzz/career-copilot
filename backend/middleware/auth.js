@@ -17,6 +17,10 @@ export async function requireAuth(req, res, next) {
 }
 
 export function requirePro(req, res, next) {
+  // Allow local development without blocking feature work; enforce in production with ENFORCE_PRO=true.
+  if (process.env.ENFORCE_PRO !== 'true') {
+    return next();
+  }
   if (!req.user?.app_metadata?.plan && !req.user?.plan) {
     return res.status(402).json({ error: 'Upgrade to Pro to use this feature' });
   }

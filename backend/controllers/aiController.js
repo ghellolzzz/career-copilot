@@ -1,4 +1,5 @@
 import path from 'path';
+import fs from 'fs/promises';
 import { fileURLToPath } from 'url';
 import supabase from '../models/supabaseClient.js';
 import { analyzeResume, generateInterviewQuestions } from '../services/aiService.js';
@@ -6,11 +7,24 @@ import { analyzeResume, generateInterviewQuestions } from '../services/aiService
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+function handleAiDbError(error, res, fallbackMessage) {
+  if (error?.code === '42P01') {
+    return res.status(500).json({
+      error: 'Database setup incomplete: run backend/sql/002_resume_analyses.sql in Supabase SQL Editor.'
+    });
+  }
+  return res.status(400).json({ error: error?.message || fallbackMessage });
+}
+
 export async function resumeAnalysis(req, res, next) {
+  let filePath = '';
   try {
     if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
+    if (!req.file.mimetype?.includes('pdf')) {
+      return res.status(400).json({ error: 'Please upload a PDF resume.' });
+    }
 
-    const filePath = path.join(__dirname, '..', req.file.path);
+    filePath = path.join(__dirname, '..', req.file.path);
     const analysis = await analyzeResume(filePath);
 
     const { data, error } = await supabase
@@ -21,15 +35,23 @@ export async function resumeAnalysis(req, res, next) {
         weaknesses: analysis.weaknesses || [],
         suggestions: analysis.top_fixes || [],
         score: analysis.score || null,
-        model_metadata: { model: 'gpt-4o-mini' }
+        model_metadata: {
+          model: process.env.AI_PROVIDER === 'ollama' ? process.env.OLLAMA_MODEL || 'ollama' : 'gpt-4o-mini',
+          provider: process.env.AI_PROVIDER || 'openai',
+          details: analysis.details || {}
+        }
       })
       .select()
       .single();
-    if (error) throw error;
+    if (error) return handleAiDbError(error, res, 'Unable to save resume analysis.');
 
-    res.json({ analysis: data });
+    res.json({ analysis: data, details: analysis.details || {} });
   } catch (err) {
     next(err);
+  } finally {
+    if (filePath) {
+      await fs.unlink(filePath).catch(() => {});
+    }
   }
 }
 
@@ -40,7 +62,7 @@ export async function listResumeAnalyses(req, res, next) {
       .select('*')
       .eq('user_id', req.user.id)
       .order('created_at', { ascending: false });
-    if (error) throw error;
+    if (error) return handleAiDbError(error, res, 'Unable to load resume analyses.');
     res.json(data);
   } catch (err) {
     next(err);

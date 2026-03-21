@@ -8,6 +8,8 @@ import InterviewBot from './pages/InterviewBot.jsx';
 import Settings from './pages/Settings.jsx';
 import Login from './pages/Login.jsx';
 import Signup from './pages/Signup.jsx';
+import Landing from './pages/Landing.jsx';
+import ForgotPassword from './pages/ForgotPassword.jsx';
 
 const mockAuth = { isAuthed: true, isPro: true }; // TODO: wire to Supabase + Stripe
 
@@ -21,8 +23,10 @@ function Protected({ children, proOnly = false }) {
 export default function App() {
   return (
     <Routes>
+      <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
+      <Route path="/forgot" element={<ForgotPassword />} />
       <Route
         element={
           <Protected>
@@ -30,7 +34,7 @@ export default function App() {
           </Protected>
         }
       >
-        <Route path="/" element={<Dashboard />} />
+        <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/applications" element={<Applications />} />
         <Route path="/checklist" element={<Checklist />} />
         <Route
